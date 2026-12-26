@@ -1,0 +1,26 @@
+# Build output
+build/
+out/
+
+# Visual Studio
+.vs/
+
+# VS Code workspace settings
+.vscode/
+
+# Compiled files
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.lib
+*.dll
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+CMakePresets.json
+cmake_install.cmake
+
+#bash scripts
+run.sh
