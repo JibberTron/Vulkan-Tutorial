@@ -24,3 +24,4 @@ cmake_install.cmake
 
 #bash scripts
 run.sh
+release.sh
