@@ -99,59 +99,41 @@ namespace vlk
 
     SwapChainSupportDetails Device::QuerySwapChainSupport(VkPhysicalDevice device)
     {
-        if(surface == VK_NULL_HANDLE)
-        {
-            std::cerr << "surface == NULL\n";
-            return SwapChainSupportDetails{};
-        }
         SwapChainSupportDetails details;
-
         uint32_t formatCount;
-        uint32_t presentModeCount;
+        uint32_t presentCount;
 
         vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, surface, &details.capabilities);
         vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &formatCount, nullptr);
-        vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &presentModeCount, nullptr);
-
+        vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &presentCount, nullptr);
         if(formatCount != 0)
         {
             details.formats.resize(formatCount);
             vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &formatCount, details.formats.data());
         }
-        if(presentModeCount != 0)
+        if(presentCount != 0)
         {
-            details.presents.resize(presentModeCount);
-            vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &presentModeCount, details.presents.data());
+            details.presents.resize(presentCount);
+            vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &presentCount, details.presents.data());
         }
 
         return details;
     }
 
-    VkSurfaceFormatKHR Device::ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR> &formats)
-    {
-        return VkSurfaceFormatKHR{};
-    }
-
-    bool Device::CheckDeviceExtensionSupport(VkPhysicalDevice device)
+    bool Device::CheckExtensionSupport(VkPhysicalDevice device)
     {
         uint32_t extensionCount;
         vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount, nullptr);
 
         std::vector<VkExtensionProperties> availableExtensions(extensionCount);
         vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount, availableExtensions.data());
-
-        std::set<std::string> requiredExtensions = {VulkanConfig::deviceExtensions.begin(), VulkanConfig::deviceExtensions.end()};
-        for(const auto& extensions : availableExtensions)
+        std::set<std::string> requiredExtension = {VulkanConfig::deviceExtensions.begin(), VulkanConfig::deviceExtensions.end()};
+        for(const auto& ext : availableExtensions)
         {
-            requiredExtensions.erase(extensions.extensionName);
+            requiredExtension.erase(ext.extensionName);
         }
 
-        if(requiredExtensions.empty())
-        {
-            std::cout << "GPU has the capability of creating a Swap Chain\n";
-        }
-        
-        return requiredExtensions.empty();
+        return requiredExtension.empty();
     }
 
     bool Device::IsDeviceSuitable(VkPhysicalDevice device)
@@ -162,17 +144,20 @@ namespace vlk
         vkGetPhysicalDeviceFeatures(device, &deviceFeatures);
         vkGetPhysicalDeviceProperties(device, &deviceProperties);
         //CheckPhysicalDeviceFeatures(deviceFeatures, deviceProperties);
-        
+
+        bool extensionSupport = CheckExtensionSupport(device);
+        bool swapChainSupport = false;
+
+        if(!extensionSupport)
+        {
+            std::cerr << "device does not have swap chain support\n";
+        }
         FindQueueFamilies(device);
 
-        bool extensionSupported = CheckDeviceExtensionSupport(device);
-        bool swapChainAdequate = false;
-        //SwapChainSupportDetails details; // if i don't need a class member and i can use a local...replace swapChainDetails with details
-
-        if(extensionSupported)
+        if(extensionSupport)
         {
             swapChainDetails = QuerySwapChainSupport(device);
-            swapChainAdequate = (!swapChainDetails.formats.empty() && !swapChainDetails.presents.empty());
+            swapChainSupport = !swapChainDetails.formats.empty() && !swapChainDetails.presents.empty();
         }
 
         if(!queueFamilyIndices.IsComplete())
@@ -180,7 +165,7 @@ namespace vlk
             std::cerr << "no family indices found" << std::endl;
             return false;
         }
-        return queueFamilyIndices.IsComplete() && extensionSupported && swapChainAdequate;
+        return queueFamilyIndices.IsComplete() && extensionSupport && swapChainSupport;
     }
 
     void Device::FindQueueFamilies(VkPhysicalDevice device)

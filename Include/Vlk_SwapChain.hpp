@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Vlk_Instance.hpp"
+#include "Vlk_Device.hpp"
 
 namespace vlk
 {
@@ -9,6 +10,19 @@ namespace vlk
         private:
             VkDevice device = VK_NULL_HANDLE;
             VkSurfaceKHR surface = VK_NULL_HANDLE;
+            VkSwapchainKHR swapChain = VK_NULL_HANDLE;
+            VkFormat swapChainImageFormat;
+            VkExtent2D swapChainExtent;
+            GLFWwindow *glfwWindow = nullptr;
+            SwapChainSupportDetails supportDetails;
+            QueueFamilyIndices familyIndices;
+            std::vector<VkImage> swapChainImages;
+
+            VkSurfaceFormatKHR ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR> &availableFormats);
+            VkPresentModeKHR ChooseSwapSurfacePresent(const std::vector<VkPresentModeKHR> &availablePresents);
+            VkExtent2D ChooseSwapExtent(const VkSurfaceCapabilitiesKHR &capabilities);
+
+            void CreateSwapChain();
 
         public:
             SwapChain() = default;
@@ -18,6 +32,6 @@ namespace vlk
             SwapChain &operator=(SwapChain &&) = delete;
             ~SwapChain();
 
-            void InitSwapChain(VkDevice _device, VkSurfaceKHR _surface);
+            void InitSwapChain(Device &_device, VkSurfaceKHR _surface, GLFWwindow *window);
     };
 }

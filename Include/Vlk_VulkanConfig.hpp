@@ -9,6 +9,9 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <cstdint>
+#include <limits>
+#include <algorithm>
 
 namespace VulkanConfig
 {
@@ -17,6 +20,9 @@ namespace VulkanConfig
 #else
         inline constexpr bool enableValidationLayers = true;
 #endif
+
+        inline constexpr uint32_t WIDTH = 800;
+        inline constexpr uint32_t HEIGHT = 600;
 
         inline const std::vector<const char *> validationLayers = {"VK_LAYER_KHRONOS_validation"};
         inline const std::vector<const char *> deviceExtensions = {VK_KHR_SWAPCHAIN_EXTENSION_NAME};

@@ -32,8 +32,7 @@ namespace vlk
             void PickPhysicalDevice(const VkInstance instance);
             void CreateLogicalDevice();
             SwapChainSupportDetails QuerySwapChainSupport(VkPhysicalDevice device);
-            VkSurfaceFormatKHR ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR> &formats);
-            bool CheckDeviceExtensionSupport(VkPhysicalDevice device);
+            bool CheckExtensionSupport(VkPhysicalDevice device);
             bool IsDeviceSuitable(VkPhysicalDevice device);
             void FindQueueFamilies(VkPhysicalDevice device);
             void CheckPhysicalDeviceFeatures(VkPhysicalDeviceFeatures deviceFeatures, VkPhysicalDeviceProperties deviceProperties);

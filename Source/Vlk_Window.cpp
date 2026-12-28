@@ -24,7 +24,7 @@ namespace vlk
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
         glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
 
-        window = glfwCreateWindow(WIDTH, HEIGHT, "Vulkan", nullptr, nullptr);
+        window = glfwCreateWindow(VulkanConfig::WIDTH, VulkanConfig::HEIGHT, "Vulkan", nullptr, nullptr);
     };
 
     void Window::InitVulkan()
@@ -32,7 +32,7 @@ namespace vlk
         instance.InitInstance();
         surface.CreateSurface(instance.GetInstance(), window);
         device.InitDevice(instance.GetInstance(), surface.GetSurface());
-        swapChain.InitSwapChain(device.GetDevice(), surface.GetSurface());
+        swapChain.InitSwapChain(device, surface.GetSurface(), window);
     };
 
     void Window::MainLoop()

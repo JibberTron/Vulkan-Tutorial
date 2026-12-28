@@ -5,13 +5,120 @@ namespace vlk
     SwapChain::~SwapChain()
     {
         std::cout << "Destroyed SwapChain\n";
+        if(swapChain != VK_NULL_HANDLE)
+        {
+            vkDestroySwapchainKHR(device, swapChain, nullptr);
+        }
     }
 
-    void SwapChain::InitSwapChain(VkDevice _device, VkSurfaceKHR _surface)
+    void SwapChain::InitSwapChain(Device &_device, VkSurfaceKHR _surface, GLFWwindow *window)
     {
         std::cout << "Initialized SwapChain\n";
 
-        device = _device;
         surface = _surface;
+        glfwWindow = window;
+        supportDetails = _device.GetSwapChainSupportDetails();
+        familyIndices = _device.GetQueueFamilyIndices();
+        device = _device.GetDevice();
+        CreateSwapChain();
+    }
+
+    VkSurfaceFormatKHR SwapChain::ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availableFormats)
+    {
+        for(const VkSurfaceFormatKHR& format : availableFormats)
+        {
+            if(format.format == VK_FORMAT_B8G8R8A8_SRGB && format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
+            {
+                return format;
+            }
+        }
+        return availableFormats[0];
+    }
+
+    VkPresentModeKHR SwapChain::ChooseSwapSurfacePresent(const std::vector<VkPresentModeKHR>& availablePresents)
+    {
+        for(const VkPresentModeKHR& present : availablePresents)
+        {
+            if(present == VK_PRESENT_MODE_MAILBOX_KHR)
+            {
+                return present;
+            }
+        }
+        return VK_PRESENT_MODE_FIFO_KHR;
+    }
+
+    VkExtent2D SwapChain::ChooseSwapExtent(const VkSurfaceCapabilitiesKHR &capabilities)
+    {
+        if(capabilities.currentExtent.width != std::numeric_limits<uint32_t>::max())
+        {
+            return capabilities.currentExtent;
+        }else{
+            int width, height;
+            glfwGetFramebufferSize(glfwWindow, &width, &height);
+            VkExtent2D actualExtent =
+            {
+                static_cast<uint32_t>(width),
+                static_cast<uint32_t>(height)
+            };
+
+            actualExtent.width = std::clamp(actualExtent.width, capabilities.minImageExtent.width, capabilities.maxImageExtent.width);
+            actualExtent.height = std::clamp(actualExtent.height, capabilities.minImageExtent.height, capabilities.maxImageExtent.height);
+
+            return actualExtent;
+        }
+    }
+
+    void SwapChain::CreateSwapChain()
+    {
+        VkSurfaceFormatKHR surfaceFormat = ChooseSwapSurfaceFormat(supportDetails.formats);
+        VkPresentModeKHR presentMode = ChooseSwapSurfacePresent(supportDetails.presents);
+        VkExtent2D extent = ChooseSwapExtent(supportDetails.capabilities);
+
+        uint32_t imageCount = supportDetails.capabilities.minImageCount + 1;
+
+        if(supportDetails.capabilities.minImageCount > 0 && imageCount > supportDetails.capabilities.minImageCount)
+        {
+            imageCount = supportDetails.capabilities.maxImageCount;
+        }
+
+        uint32_t queueFamilyIndices[] = {familyIndices.graphicsFamily.value(), familyIndices.presentFamily.value()};
+
+        VkSwapchainCreateInfoKHR swapchainCreate{};
+        swapchainCreate.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
+        swapchainCreate.surface = surface;
+        swapchainCreate.minImageCount = imageCount;
+        swapchainCreate.imageExtent = extent;
+        swapchainCreate.imageFormat = surfaceFormat.format;
+        swapchainCreate.imageColorSpace = surfaceFormat.colorSpace;
+        swapchainCreate.imageArrayLayers = 1;
+        swapchainCreate.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+
+        if(familyIndices.graphicsFamily != familyIndices.presentFamily)
+        {
+            swapchainCreate.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
+            swapchainCreate.queueFamilyIndexCount = 2;
+            swapchainCreate.pQueueFamilyIndices = queueFamilyIndices;
+        }else{
+            swapchainCreate.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
+            swapchainCreate.queueFamilyIndexCount = 0;
+            swapchainCreate.pQueueFamilyIndices = nullptr;
+        }
+        swapchainCreate.preTransform = supportDetails.capabilities.currentTransform;
+        swapchainCreate.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+        swapchainCreate.presentMode = presentMode;
+        swapchainCreate.clipped = VK_TRUE;
+        swapchainCreate.oldSwapchain = VK_NULL_HANDLE;
+
+        if(vkCreateSwapchainKHR(device, &swapchainCreate, nullptr, &swapChain) != VK_SUCCESS)
+        {
+            throw std::runtime_error("swapchain not created");
+        }
+
+        vkGetSwapchainImagesKHR(device, swapChain, &imageCount, nullptr);
+        swapChainImages.resize(imageCount);
+        vkGetSwapchainImagesKHR(device, swapChain, &imageCount, swapChainImages.data());
+
+        swapChainImageFormat = surfaceFormat.format;
+        swapChainExtent = extent;
     }
 }
