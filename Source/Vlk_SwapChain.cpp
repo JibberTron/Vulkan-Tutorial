@@ -9,6 +9,11 @@ namespace vlk
         {
             vkDestroySwapchainKHR(device, swapChain, nullptr);
         }
+
+        for(VkImageView view : swapChainImageViews)
+        {
+            vkDestroyImageView(device, view, nullptr);
+        }
     }
 
     void SwapChain::InitSwapChain(Device &_device, VkSurfaceKHR _surface, GLFWwindow *window)
@@ -21,6 +26,7 @@ namespace vlk
         familyIndices = _device.GetQueueFamilyIndices();
         device = _device.GetDevice();
         CreateSwapChain();
+        CreateImageViews();
     }
 
     VkSurfaceFormatKHR SwapChain::ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availableFormats)
@@ -70,6 +76,7 @@ namespace vlk
 
     void SwapChain::CreateSwapChain()
     {
+        std::cout << "Start creating swap chain\n";
         VkSurfaceFormatKHR surfaceFormat = ChooseSwapSurfaceFormat(supportDetails.formats);
         VkPresentModeKHR presentMode = ChooseSwapSurfacePresent(supportDetails.presents);
         VkExtent2D extent = ChooseSwapExtent(supportDetails.capabilities);
@@ -120,5 +127,35 @@ namespace vlk
 
         swapChainImageFormat = surfaceFormat.format;
         swapChainExtent = extent;
+        std::cout << "Done creating swap chain\n";
+    }
+
+    void SwapChain::CreateImageViews()
+    {
+        std::cout << "Start creating image view\n";
+        swapChainImageViews.resize(swapChainImages.size());
+
+        for (size_t i = 0; i < swapChainImages.size(); ++i)
+        {
+            VkImageViewCreateInfo viewCreateInfo{};
+            viewCreateInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+            viewCreateInfo.image = swapChainImages[i];
+            viewCreateInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+            viewCreateInfo.format = swapChainImageFormat;
+            viewCreateInfo.components.r = VK_COMPONENT_SWIZZLE_IDENTITY;
+            viewCreateInfo.components.g = VK_COMPONENT_SWIZZLE_IDENTITY;
+            viewCreateInfo.components.b = VK_COMPONENT_SWIZZLE_IDENTITY;
+            viewCreateInfo.components.a = VK_COMPONENT_SWIZZLE_IDENTITY;
+            viewCreateInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+            viewCreateInfo.subresourceRange.baseMipLevel = 0;
+            viewCreateInfo.subresourceRange.levelCount = 1;
+            viewCreateInfo.subresourceRange.baseArrayLayer = 0;
+            viewCreateInfo.subresourceRange.layerCount = 1;
+
+            if(vkCreateImageView(device, &viewCreateInfo, nullptr, &swapChainImageViews[i]) != VK_SUCCESS)
+            {
+                throw std::runtime_error("failed to create image view");
+            }
+        }
     }
 }

@@ -17,12 +17,14 @@ namespace vlk
             SwapChainSupportDetails supportDetails;
             QueueFamilyIndices familyIndices;
             std::vector<VkImage> swapChainImages;
+            std::vector<VkImageView> swapChainImageViews;
 
             VkSurfaceFormatKHR ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR> &availableFormats);
             VkPresentModeKHR ChooseSwapSurfacePresent(const std::vector<VkPresentModeKHR> &availablePresents);
             VkExtent2D ChooseSwapExtent(const VkSurfaceCapabilitiesKHR &capabilities);
 
             void CreateSwapChain();
+            void CreateImageViews();
 
         public:
             SwapChain() = default;
