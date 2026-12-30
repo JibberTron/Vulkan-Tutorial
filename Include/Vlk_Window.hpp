@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Vlk_Device.hpp"
 #include "Vlk_Surface.hpp"
 #include "Vlk_SwapChain.hpp"
+#include "Vlk_Pipeline.hpp"
 
 namespace vlk
 {
@@ -14,6 +14,7 @@ namespace vlk
             Surface surface;
             Device device;
             SwapChain swapChain;
+            Pipeline graphicsPipeline;
 
             void InitWindow(); // initialize a glfw window
             void InitVulkan(); // initialize vulkan

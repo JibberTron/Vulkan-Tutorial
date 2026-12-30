@@ -32,6 +32,7 @@ Source/Vlk_Instance.cpp
 Source/Vlk_Device.cpp
 Source/Vlk_Surface.cpp
 Source/Vlk_SwapChain.cpp
+Source/Vlk_Pipeline.cpp
 
 Include/Vlk_Window.hpp
 Include/Vlk_Instance.hpp
@@ -39,6 +40,7 @@ Include/Vlk_Device.hpp
 Include/Vlk_VulkanConfig.hpp
 Include/Vlk_Surface.hpp
 Include/Vlk_SwapChain.hpp
+Include/Vlk_Pipeline.hpp
 ) 
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source)
