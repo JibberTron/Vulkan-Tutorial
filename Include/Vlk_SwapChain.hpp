@@ -35,5 +35,6 @@ namespace vlk
             ~SwapChain();
 
             void InitSwapChain(Device &_device, VkSurfaceKHR _surface, GLFWwindow *window);
+            VkExtent2D GetSwapChainExtent() const { return swapChainExtent; }
     };
 }

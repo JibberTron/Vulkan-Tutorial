@@ -5,38 +5,70 @@ namespace vlk
     Pipeline::~Pipeline()
     {
         std::cout << "Destroyed Graphics Pipeline\n";
+        if(pipelineLayout != VK_NULL_HANDLE)
+        {
+            vkDestroyPipelineLayout(device, pipelineLayout, nullptr);
+        }
     }
 
-    void Pipeline::InitGraphicsPipeline(VkDevice _device)
+    void Pipeline::InitGraphicsPipeline(VkDevice _device, VkExtent2D extent)
     {
         std::cout << "Initialize Graphics Pipeline\n";
         device = _device;
-        CreateGraphicsPipeline();
+        swapChainExtent = extent;
+
+        CreateGraphicsPipeline(extent);
     }
 
-    void Pipeline::CreateGraphicsPipeline()
+    void Pipeline::CreateGraphicsPipeline(VkExtent2D extent)
     {
         std::cout << "Creating Graphics Pipeline\n";
         std::vector<char> vertShader = VulkanConfig::readFile("Shaders/Shader.vert.spv");
         std::vector<char> fragShader = VulkanConfig::readFile("Shaders/Shader.frag.spv");
 
-        VkShaderModule vertexShader = CreateShaderModule(vertShader);
-        VkShaderModule fragmentShader = CreateShaderModule(fragShader);
+        PipelineConfigInfo pipelineCreate{};
+        pipelineCreate.device = device;
+        pipelineCreate.vertShader = CreateVkShaderModule(vertShader);
+        pipelineCreate.fragShader = CreateVkShaderModule(fragShader);
 
-        VkPipelineShaderStageCreateInfo vertexCreateInfo = CreateShaderStage(VK_SHADER_STAGE_VERTEX_BIT, vertexShader);
-        VkPipelineShaderStageCreateInfo fragmentCreateInfo = CreateShaderStage(VK_SHADER_STAGE_FRAGMENT_BIT, fragmentShader);
+        VkPipelineShaderStageCreateInfo vertexShaderCreate = CreateVkShaderStageCreateInfo(VK_SHADER_STAGE_VERTEX_BIT, pipelineCreate.vertShader);
+        VkPipelineShaderStageCreateInfo fragmentShaderCreate = CreateVkShaderStageCreateInfo(VK_SHADER_STAGE_FRAGMENT_BIT, pipelineCreate.fragShader);
 
         VkPipelineShaderStageCreateInfo shaderStages[] =
         {
-            vertexCreateInfo,
-            fragmentCreateInfo
+            vertexShaderCreate,
+            fragmentShaderCreate
         };
 
-        vkDestroyShaderModule(device, vertexShader, nullptr);
-        vkDestroyShaderModule(device, fragmentShader, nullptr);
+        pipelineCreate.dynamicStates = {VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR};
+        
+        VkViewport viewport = CreateViewportFromWindowDimensions(extent);
+        VkRect2D scissor = CreateScissorFromWindowDimensions(extent);
+
+        pipelineCreate.shaderStages = shaderStages;
+        pipelineCreate.dynamicStateCreate = CreateVkPipelineDynamicStateCreateInfo(pipelineCreate.dynamicStates);
+        pipelineCreate.vertexInput = CreateVkPipelineVertexInputStateCreateInfo(VK_NULL_HANDLE, 0, VK_NULL_HANDLE, 0);
+        pipelineCreate.inputAssembly = CreateVkPipelineInputAssemblyCreateInfo(VK_PRIMITIVE_TOPOLOGY_LINE_LIST, VK_FALSE);
+        pipelineCreate.viewport = CreateVkPipelineViewportStateCreateInfo(&viewport, 1, &scissor, 1);
+        pipelineCreate.rasterizer = CreateVkPipelineRasterizationStateCreateInfo
+        (
+            VK_POLYGON_MODE_FILL,
+            1.0f, 
+            VK_CULL_MODE_BACK_BIT, 
+            VK_FRONT_FACE_CLOCKWISE
+        );
+        pipelineCreate.multisample = CreateVkPipelineMultisampleStateCreateInfo(VK_FALSE, VK_SAMPLE_COUNT_1_BIT);
+        pipelineCreate.colorBlendAttach = CreateVkPipelineColorBlendAttachmentState();
+        pipelineCreate.colorBlendState = CreateVkPipelineColorBlendStateCreateInfo(&pipelineCreate.colorBlendAttach, 1);
+        pipelineCreate.layoutCreate = CreateVkPipelineLayoutCreateInfo();
+
+        if(vkCreatePipelineLayout(device, &pipelineCreate.layoutCreate, nullptr, &pipelineLayout) != VK_SUCCESS)
+        {
+            throw std::runtime_error("failed to create pipeline layout");
+        }
     }
 
-    VkPipelineShaderStageCreateInfo Pipeline::CreateShaderStage(VkShaderStageFlagBits flags, VkShaderModule module)
+    VkPipelineShaderStageCreateInfo Pipeline::CreateVkShaderStageCreateInfo(VkShaderStageFlagBits flags, VkShaderModule module)
     {
         VkPipelineShaderStageCreateInfo retval{};
         retval.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
@@ -47,7 +79,160 @@ namespace vlk
         return retval;
     }
 
-    VkShaderModule Pipeline::CreateShaderModule(const std::vector<char> &code)
+    VkPipelineDynamicStateCreateInfo Pipeline::CreateVkPipelineDynamicStateCreateInfo(const std::vector<VkDynamicState> &dynState)
+    {
+        VkPipelineDynamicStateCreateInfo retval{};
+        retval.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
+        retval.dynamicStateCount = static_cast<uint32_t>(dynState.size());
+        retval.pDynamicStates = dynState.data();
+
+        return retval;
+    }
+
+    VkPipelineVertexInputStateCreateInfo Pipeline::CreateVkPipelineVertexInputStateCreateInfo(
+        VkVertexInputBindingDescription *bindingDescriptions, uint32_t bindingCount,
+        VkVertexInputAttributeDescription *attributeDescriptions, uint32_t attributeCount)
+    {
+        VkPipelineVertexInputStateCreateInfo retval{};
+        retval.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+        retval.vertexBindingDescriptionCount = bindingCount;
+        retval.vertexAttributeDescriptionCount = attributeCount;
+        retval.pVertexBindingDescriptions = bindingDescriptions;
+        retval.pVertexAttributeDescriptions = attributeDescriptions;
+
+        return retval;
+    }
+
+    VkPipelineInputAssemblyStateCreateInfo Pipeline::CreateVkPipelineInputAssemblyCreateInfo(VkPrimitiveTopology topology, VkBool32 restartEnabled)
+    {
+        VkPipelineInputAssemblyStateCreateInfo retval{};
+        retval.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
+        retval.topology = topology;
+        retval.primitiveRestartEnable = restartEnabled;
+
+        return retval;
+    }
+
+    VkViewport Pipeline::CreateViewportFromWindowDimensions(VkExtent2D extent)
+    {
+        VkViewport retval{};
+        retval.x = 0;
+        retval.y = 0;
+        retval.height = static_cast<float>(extent.height);
+        retval.width = static_cast<float>(extent.width);
+        retval.minDepth = 0;
+        retval.maxDepth = 1;
+
+        return retval;
+    }
+
+    VkRect2D Pipeline::CreateScissorFromWindowDimensions(VkExtent2D extent)
+    {
+        VkRect2D retval{};
+        retval.offset = {0, 0};
+        retval.extent = extent;
+
+        return retval;
+    }
+
+    VkPipelineViewportStateCreateInfo Pipeline::CreateVkPipelineViewportStateCreateInfo(VkViewport *viewport, uint32_t viewportCount,
+            VkRect2D *scissor, uint32_t scissorCount)
+    {
+        VkPipelineViewportStateCreateInfo retval{};
+        retval.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
+        retval.pViewports = viewport;
+        retval.viewportCount = viewportCount;
+        retval.pScissors = scissor;
+        retval.scissorCount = scissorCount;
+
+        return retval;
+    }
+
+    VkPipelineRasterizationStateCreateInfo Pipeline::CreateVkPipelineRasterizationStateCreateInfo(VkPolygonMode polyFill,float lineWidth, 
+        VkCullModeFlags cullMode, VkFrontFace frontFace)
+    {
+        VkPipelineRasterizationStateCreateInfo retval{};
+        retval.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_LINE_STATE_CREATE_INFO;
+        retval.polygonMode = polyFill;
+		retval.lineWidth = lineWidth;
+		retval.cullMode = cullMode;
+		retval.frontFace = frontFace;
+		retval.depthClampEnable = VK_FALSE;
+		retval.depthBiasEnable = VK_FALSE;
+		retval.depthBiasClamp = 0.0f;
+		retval.depthBiasConstantFactor = 0.0f;
+		retval.depthBiasSlopeFactor = 0.0f;
+
+        return retval;
+    }
+
+    VkPipelineMultisampleStateCreateInfo Pipeline::CreateVkPipelineMultisampleStateCreateInfo(VkBool32 sampleEnabled, VkSampleCountFlagBits flag)
+    {
+        VkPipelineMultisampleStateCreateInfo retval{};
+        retval.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
+        retval.sampleShadingEnable = sampleEnabled;
+        retval.rasterizationSamples = flag;
+        retval.minSampleShading = 1.0f;
+        retval.pSampleMask = nullptr;
+        retval.alphaToCoverageEnable = VK_FALSE;
+        retval.alphaToOneEnable = VK_FALSE;
+
+        return retval;
+    }
+
+    VkPipelineDepthStencilStateCreateInfo Pipeline::CreateVkPipelineDepthStencilStateCreateInfo()
+    {
+        VkPipelineDepthStencilStateCreateInfo retval{};
+
+        return retval;
+    }
+
+    VkPipelineColorBlendAttachmentState Pipeline::CreateVkPipelineColorBlendAttachmentState()
+    {
+        VkPipelineColorBlendAttachmentState retval{};
+        retval.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | 
+            VK_COLOR_COMPONENT_A_BIT;
+        retval.blendEnable = VK_FALSE;
+        retval.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
+        retval.dstAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;
+        retval.colorBlendOp = VK_BLEND_OP_ADD;
+        retval.srcColorBlendFactor = VK_BLEND_FACTOR_ONE;
+        retval.dstColorBlendFactor = VK_BLEND_FACTOR_ZERO;
+        retval.alphaBlendOp = VK_BLEND_OP_ADD;
+
+        return retval;
+    }
+
+    VkPipelineColorBlendStateCreateInfo Pipeline::CreateVkPipelineColorBlendStateCreateInfo(VkPipelineColorBlendAttachmentState *attachment, 
+        uint32_t attachmentCount)
+    {
+        VkPipelineColorBlendStateCreateInfo retval{};
+        retval.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
+        retval.logicOpEnable = VK_FALSE;
+        retval.logicOp = VK_LOGIC_OP_COPY;
+        retval.attachmentCount = attachmentCount;
+        retval.pAttachments = attachment;
+        retval.blendConstants[0] = 0.0f;
+        retval.blendConstants[1] = 0.0f;
+        retval.blendConstants[2] = 0.0f;
+        retval.blendConstants[3] = 0.0f;
+
+        return retval;
+    }
+
+    VkPipelineLayoutCreateInfo Pipeline::CreateVkPipelineLayoutCreateInfo()
+    {
+        VkPipelineLayoutCreateInfo retval{};
+        retval.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+        retval.pPushConstantRanges = nullptr;
+        retval.pSetLayouts = nullptr;
+        retval.pushConstantRangeCount = 0;
+        retval.setLayoutCount = 0;
+
+        return retval;
+    }
+
+    VkShaderModule Pipeline::CreateVkShaderModule(const std::vector<char> &code)
     {
         VkShaderModuleCreateInfo shaderInfo{};
         shaderInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
