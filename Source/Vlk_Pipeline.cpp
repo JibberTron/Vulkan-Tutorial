@@ -5,18 +5,31 @@ namespace vlk
     Pipeline::~Pipeline()
     {
         std::cout << "Destroyed Graphics Pipeline\n";
+        if(graphicsPipeline != VK_NULL_HANDLE)
+        {
+            std::cout << "Destroyed Pipeline\n";
+            vkDestroyPipeline(device, graphicsPipeline, nullptr);
+        }
         if(pipelineLayout != VK_NULL_HANDLE)
         {
+            std::cout << "Destroyed Pipeline Layout\n";
             vkDestroyPipelineLayout(device, pipelineLayout, nullptr);
+        }
+        if(renderPass != VK_NULL_HANDLE)
+        {
+            std::cout << "Destroyed Render Pass\n";
+            vkDestroyRenderPass(device, renderPass, nullptr);
         }
     }
 
-    void Pipeline::InitGraphicsPipeline(VkDevice _device, VkExtent2D extent)
+    void Pipeline::InitGraphicsPipeline(VkDevice _device, VkExtent2D extent, VkFormat format)
     {
         std::cout << "Initialize Graphics Pipeline\n";
         device = _device;
         swapChainExtent = extent;
+        swapChainImageFormat = format;
 
+        CreateRenderPass();
         CreateGraphicsPipeline(extent);
     }
 
@@ -58,21 +71,64 @@ namespace vlk
             VK_FRONT_FACE_CLOCKWISE
         );
         pipelineCreate.multisample = CreateVkPipelineMultisampleStateCreateInfo(VK_FALSE, VK_SAMPLE_COUNT_1_BIT);
+        pipelineCreate.depthStencil = CreateVkPipelineDepthStencilStateCreateInfo();
         pipelineCreate.colorBlendAttach = CreateVkPipelineColorBlendAttachmentState();
         pipelineCreate.colorBlendState = CreateVkPipelineColorBlendStateCreateInfo(&pipelineCreate.colorBlendAttach, 1);
         pipelineCreate.layoutCreate = CreateVkPipelineLayoutCreateInfo();
-
+        
         if(vkCreatePipelineLayout(device, &pipelineCreate.layoutCreate, nullptr, &pipelineLayout) != VK_SUCCESS)
         {
             throw std::runtime_error("failed to create pipeline layout");
         }
+
+        pipelineCreate.graphicsPipeline = CreateVkGraphicsPipelineCreateInfo(pipelineCreate);
+
+        if(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineCreate.graphicsPipeline, nullptr, &graphicsPipeline) != VK_SUCCESS)
+        {
+            throw std::runtime_error("failed to create graphics pipeline");
+        }
     }
 
-    VkPipelineShaderStageCreateInfo Pipeline::CreateVkShaderStageCreateInfo(VkShaderStageFlagBits flags, VkShaderModule module)
+    void Pipeline::CreateRenderPass()
+    {
+        std::cout << "Initialized RenderPass\n";
+        VkAttachmentDescription colorAttachment{};
+        colorAttachment.format = swapChainImageFormat;
+        colorAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+        colorAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+        colorAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+        colorAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+        colorAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+        colorAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        colorAttachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+
+        VkAttachmentReference colorAttachmentRef{};
+        colorAttachmentRef.attachment = 0;
+        colorAttachmentRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+
+        VkSubpassDescription subpassDesc{};
+        subpassDesc.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
+        subpassDesc.colorAttachmentCount = 1;
+        subpassDesc.pColorAttachments = &colorAttachmentRef;
+
+        VkRenderPassCreateInfo renderPassCreate{};
+        renderPassCreate.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
+        renderPassCreate.attachmentCount = 1;
+        renderPassCreate.pAttachments = &colorAttachment;
+        renderPassCreate.subpassCount = 1;
+        renderPassCreate.pSubpasses = &subpassDesc;
+
+        if(vkCreateRenderPass(device, &renderPassCreate, nullptr, &renderPass) != VK_SUCCESS)
+        {
+            throw std::runtime_error("failed to create render pass");
+        }
+    }
+
+    VkPipelineShaderStageCreateInfo Pipeline::CreateVkShaderStageCreateInfo(VkShaderStageFlagBits stages, VkShaderModule module)
     {
         VkPipelineShaderStageCreateInfo retval{};
         retval.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-        retval.flags = flags;
+        retval.stage = stages;
         retval.module = module;
         retval.pName = "main";
 
@@ -152,7 +208,7 @@ namespace vlk
         VkCullModeFlags cullMode, VkFrontFace frontFace)
     {
         VkPipelineRasterizationStateCreateInfo retval{};
-        retval.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_LINE_STATE_CREATE_INFO;
+        retval.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
         retval.polygonMode = polyFill;
 		retval.lineWidth = lineWidth;
 		retval.cullMode = cullMode;
@@ -183,7 +239,7 @@ namespace vlk
     VkPipelineDepthStencilStateCreateInfo Pipeline::CreateVkPipelineDepthStencilStateCreateInfo()
     {
         VkPipelineDepthStencilStateCreateInfo retval{};
-
+   
         return retval;
     }
 
@@ -228,6 +284,29 @@ namespace vlk
         retval.pSetLayouts = nullptr;
         retval.pushConstantRangeCount = 0;
         retval.setLayoutCount = 0;
+
+        return retval;
+    }
+
+    VkGraphicsPipelineCreateInfo Pipeline::CreateVkGraphicsPipelineCreateInfo(PipelineConfigInfo &pipeline)
+    {
+        VkGraphicsPipelineCreateInfo retval{};
+        retval.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
+        retval.stageCount = 2;
+        retval.pStages = pipeline.shaderStages;
+        retval.pDynamicState = &pipeline.dynamicStateCreate;
+        retval.pVertexInputState = &pipeline.vertexInput;
+        retval.pInputAssemblyState = &pipeline.inputAssembly;
+        retval.pViewportState = &pipeline.viewport;
+        retval.pRasterizationState = &pipeline.rasterizer;
+        retval.pMultisampleState = &pipeline.multisample;
+        retval.pDepthStencilState = &pipeline.depthStencil;
+        retval.pColorBlendState = &pipeline.colorBlendState;
+        retval.layout = pipelineLayout;
+        retval.subpass = pipeline.subpass;
+        retval.renderPass = renderPass;
+        retval.basePipelineHandle = VK_NULL_HANDLE;
+        retval.basePipelineIndex = -1;
 
         return retval;
     }

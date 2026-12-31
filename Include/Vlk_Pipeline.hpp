@@ -25,6 +25,8 @@ namespace vlk
         VkPipelineColorBlendAttachmentState colorBlendAttach{};
         VkPipelineColorBlendStateCreateInfo colorBlendState{};
         VkPipelineLayoutCreateInfo layoutCreate{};
+        VkGraphicsPipelineCreateInfo graphicsPipeline{};
+        uint32_t subpass = 0;
 
         ~PipelineConfigInfo()
         {
@@ -44,12 +46,16 @@ namespace vlk
         private:
             VkDevice device = VK_NULL_HANDLE;
             VkPipelineLayout pipelineLayout = VK_NULL_HANDLE;
+            VkRenderPass renderPass = VK_NULL_HANDLE;
+            VkPipeline graphicsPipeline = VK_NULL_HANDLE;
             VkExtent2D swapChainExtent;
+            VkFormat swapChainImageFormat;
 
             void CreateGraphicsPipeline(VkExtent2D extent);
+            void CreateRenderPass();
 
             //=========================== VK PIPELINE CREATE HELPER FUNCTIONS ===================================
-            VkPipelineShaderStageCreateInfo CreateVkShaderStageCreateInfo(VkShaderStageFlagBits flags, VkShaderModule module);
+            VkPipelineShaderStageCreateInfo CreateVkShaderStageCreateInfo(VkShaderStageFlagBits stages, VkShaderModule module);
             VkPipelineDynamicStateCreateInfo CreateVkPipelineDynamicStateCreateInfo(const std::vector<VkDynamicState> &dynState);
             VkPipelineVertexInputStateCreateInfo CreateVkPipelineVertexInputStateCreateInfo(
                 VkVertexInputBindingDescription *bindingDescriptions, uint32_t bindingCount,
@@ -71,6 +77,7 @@ namespace vlk
                 uint32_t attachmentCount);
 
             VkPipelineLayoutCreateInfo CreateVkPipelineLayoutCreateInfo();
+            VkGraphicsPipelineCreateInfo CreateVkGraphicsPipelineCreateInfo(PipelineConfigInfo &pipeline);
             VkShaderModule CreateVkShaderModule(const std::vector<char> &code);
 
         public:
@@ -81,6 +88,7 @@ namespace vlk
             Pipeline &operator=(Pipeline &&) = delete;
             ~Pipeline();
 
-            void InitGraphicsPipeline(VkDevice _device, VkExtent2D extent);
+            void InitGraphicsPipeline(VkDevice _device, VkExtent2D extent, VkFormat format);
+            VkRenderPass GetRenderPass() const { return renderPass; }
     };
 }
