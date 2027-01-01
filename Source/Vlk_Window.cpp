@@ -33,7 +33,10 @@ namespace vlk
         surface.CreateSurface(instance.GetInstance(), window);
         device.InitDevice(instance.GetInstance(), surface.GetSurface());
         swapChain.InitSwapChain(device, surface.GetSurface(), window);
-        graphicsPipeline.InitGraphicsPipeline(device.GetDevice(), swapChain.GetSwapChainExtent(), swapChain.GetSwapChainImageFormat());
+        renderPass.InitRenderPass(device.GetDevice(), swapChain.GetSwapChainImageFormat());
+        graphicsPipeline.InitGraphicsPipeline(device.GetDevice(), swapChain.GetSwapChainExtent(), renderPass.GetRenderPass());
+        swapChain.InitFrameBuffer(renderPass.GetRenderPass());
+        commandBuffer.InitCommandBuffer();
     };
 
     void Window::MainLoop()

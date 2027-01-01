@@ -3,6 +3,8 @@
 #include "Vlk_Surface.hpp"
 #include "Vlk_SwapChain.hpp"
 #include "Vlk_Pipeline.hpp"
+#include "Vlk_CommandBuffer.hpp"
+#include "Vlk_RenderPass.hpp"
 
 namespace vlk
 {
@@ -13,8 +15,10 @@ namespace vlk
             Instance instance;
             Surface surface;
             Device device;
+            RenderPass renderPass;
             SwapChain swapChain;
             Pipeline graphicsPipeline;
+            CommandBuffer commandBuffer;
 
             void InitWindow(); // initialize a glfw window
             void InitVulkan(); // initialize vulkan

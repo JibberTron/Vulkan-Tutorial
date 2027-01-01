@@ -4,9 +4,9 @@ namespace vlk
 {
     Surface::~Surface()
     {
-        std::cout << "Destroyed Surface\n";
         if(surface != VK_NULL_HANDLE)
         {
+            std::cout << "Destroyed Surface\n";
             vkDestroySurfaceKHR(instance, surface, nullptr);
         }
     }

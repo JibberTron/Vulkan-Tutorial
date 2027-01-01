@@ -18,6 +18,7 @@ namespace vlk
             QueueFamilyIndices familyIndices;
             std::vector<VkImage> swapChainImages;
             std::vector<VkImageView> swapChainImageViews;
+            std::vector<VkFramebuffer> swapChainFramebuffer;
 
             VkSurfaceFormatKHR ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR> &availableFormats);
             VkPresentModeKHR ChooseSwapSurfacePresent(const std::vector<VkPresentModeKHR> &availablePresents);
@@ -25,16 +26,19 @@ namespace vlk
 
             void CreateSwapChain();
             void CreateImageViews();
-
-        public:
+            void CreateFrameBuffer(VkRenderPass renderpass);
+            
+    public:
             SwapChain() = default;
             SwapChain(const SwapChain &) = delete;
             SwapChain(SwapChain &&) = delete;
             SwapChain &operator=(const SwapChain &) = delete;
             SwapChain &operator=(SwapChain &&) = delete;
             ~SwapChain();
-
+            
             void InitSwapChain(Device &_device, VkSurfaceKHR _surface, GLFWwindow *window);
+            void InitFrameBuffer(VkRenderPass renderpass);
+
             VkExtent2D GetSwapChainExtent() const { return swapChainExtent; }
             VkFormat GetSwapChainImageFormat() const { return swapChainImageFormat; }
     };

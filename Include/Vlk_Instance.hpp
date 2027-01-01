@@ -28,6 +28,7 @@ namespace vlk
             ~Instance();
 
             void InitInstance();
+            
             VkInstance GetInstance() const { return instance; }
     };
 }

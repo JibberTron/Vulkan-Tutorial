@@ -52,14 +52,14 @@ namespace vlk
 
     Instance::~Instance()
     {
-        std::cout << "Destroyed Instance\n";
-
         if(instance != VK_NULL_HANDLE)
         {
             if(VulkanConfig::enableValidationLayers && debugMessenger != VK_NULL_HANDLE)
             {
+                std::cout << "Destroyed Debug Messenger\n";
                 DestroyDebugUtilsMessengerEXT(instance, debugMessenger, nullptr);
             }
+            std::cout << "Destroyed Instance\n";
             vkDestroyInstance(instance, nullptr);
         }
     };

@@ -46,6 +46,7 @@ namespace vlk
             ~Device();
 
             void InitDevice(const VkInstance instance, VkSurfaceKHR _surface);
+            
             VkDevice GetDevice() const { return device; }
             QueueFamilyIndices GetQueueFamilyIndices() const { return queueFamilyIndices; }
             SwapChainSupportDetails GetSwapChainSupportDetails() const { return swapChainDetails; }

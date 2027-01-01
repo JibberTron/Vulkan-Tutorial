@@ -19,6 +19,7 @@ namespace vlk
             ~Surface();
         
             void CreateSurface(const VkInstance _instance, GLFWwindow* window);
+            
             VkSurfaceKHR GetSurface() const { return surface; }
     };
 }

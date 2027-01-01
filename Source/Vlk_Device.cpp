@@ -4,9 +4,9 @@ namespace vlk
 {
     Device::~Device()
     {
-        std::cout << "Destroyed Device\n";
         if(device != VK_NULL_HANDLE)
         {
+            std::cout << "Destroyed Device\n";
             vkDestroyDevice(device, nullptr);
         }
     }

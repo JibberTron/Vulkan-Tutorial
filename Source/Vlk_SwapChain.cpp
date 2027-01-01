@@ -4,14 +4,26 @@ namespace vlk
 {
     SwapChain::~SwapChain()
     {
-        std::cout << "Destroyed SwapChain\n";
+        int i = 0;
         if(swapChain != VK_NULL_HANDLE)
         {
+            std::cout << "Destroyed SwapChain\n";
             vkDestroySwapchainKHR(device, swapChain, nullptr);
         }
 
+        for(VkFramebuffer framebuffer : swapChainFramebuffer)
+        {
+            ++i;
+            std::cout << "Destroyed Framebuffer " << i << std::endl;
+            vkDestroyFramebuffer(device, framebuffer, nullptr);
+        }
+
+        i = 0;
+
         for(VkImageView view : swapChainImageViews)
         {
+            ++i;
+            std::cout << "Destroyed ImageView " << i << std::endl;
             vkDestroyImageView(device, view, nullptr);
         }
     }
@@ -25,8 +37,15 @@ namespace vlk
         supportDetails = _device.GetSwapChainSupportDetails();
         familyIndices = _device.GetQueueFamilyIndices();
         device = _device.GetDevice();
+        
         CreateSwapChain();
         CreateImageViews();
+    }
+
+    void SwapChain::InitFrameBuffer(VkRenderPass renderpass)
+    {
+        std::cout << "Initialized FrameBuffer\n";
+        CreateFrameBuffer(renderpass);
     }
 
     VkSurfaceFormatKHR SwapChain::ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availableFormats)
@@ -155,6 +174,30 @@ namespace vlk
             if(vkCreateImageView(device, &viewCreateInfo, nullptr, &swapChainImageViews[i]) != VK_SUCCESS)
             {
                 throw std::runtime_error("failed to create image view");
+            }
+        }
+    }
+
+    void SwapChain::CreateFrameBuffer(VkRenderPass renderpass)
+    {
+        swapChainFramebuffer.resize(swapChainImageViews.size());
+
+        for (size_t i = 0; i < swapChainImageViews.size(); ++i)
+        {
+            VkImageView attachment[] = {swapChainImageViews[i]};
+
+            VkFramebufferCreateInfo framebufferInfo{};
+            framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+            framebufferInfo.renderPass = renderpass;
+            framebufferInfo.attachmentCount = 1;
+            framebufferInfo.pAttachments = attachment;
+            framebufferInfo.height = swapChainExtent.height;
+            framebufferInfo.width = swapChainExtent.width;
+            framebufferInfo.layers = 1;
+
+            if(vkCreateFramebuffer(device, &framebufferInfo, nullptr, &swapChainFramebuffer[i]) != VK_SUCCESS)
+            {
+                throw std::runtime_error("failed to create framebuffer");
             }
         }
     }

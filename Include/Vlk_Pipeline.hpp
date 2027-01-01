@@ -13,6 +13,7 @@ namespace vlk
         VkDevice device = VK_NULL_HANDLE;
         VkShaderModule vertShader = VK_NULL_HANDLE;
         VkShaderModule fragShader = VK_NULL_HANDLE;
+        VkRenderPass renderPass = VK_NULL_HANDLE;
         VkPipelineShaderStageCreateInfo* shaderStages = nullptr;
         std::vector<VkDynamicState> dynamicStates;
         VkPipelineDynamicStateCreateInfo dynamicStateCreate{};
@@ -46,13 +47,10 @@ namespace vlk
         private:
             VkDevice device = VK_NULL_HANDLE;
             VkPipelineLayout pipelineLayout = VK_NULL_HANDLE;
-            VkRenderPass renderPass = VK_NULL_HANDLE;
             VkPipeline graphicsPipeline = VK_NULL_HANDLE;
             VkExtent2D swapChainExtent;
-            VkFormat swapChainImageFormat;
 
-            void CreateGraphicsPipeline(VkExtent2D extent);
-            void CreateRenderPass();
+            void CreateGraphicsPipeline(VkExtent2D extent, VkRenderPass renderPass);
 
             //=========================== VK PIPELINE CREATE HELPER FUNCTIONS ===================================
             VkPipelineShaderStageCreateInfo CreateVkShaderStageCreateInfo(VkShaderStageFlagBits stages, VkShaderModule module);
@@ -88,7 +86,6 @@ namespace vlk
             Pipeline &operator=(Pipeline &&) = delete;
             ~Pipeline();
 
-            void InitGraphicsPipeline(VkDevice _device, VkExtent2D extent, VkFormat format);
-            VkRenderPass GetRenderPass() const { return renderPass; }
+            void InitGraphicsPipeline(VkDevice _device, VkExtent2D extent, VkRenderPass renderPass);
     };
 }

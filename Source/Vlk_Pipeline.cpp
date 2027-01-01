@@ -4,10 +4,9 @@ namespace vlk
 {
     Pipeline::~Pipeline()
     {
-        std::cout << "Destroyed Graphics Pipeline\n";
         if(graphicsPipeline != VK_NULL_HANDLE)
         {
-            std::cout << "Destroyed Pipeline\n";
+            std::cout << "Destroyed Graphics Pipeline\n";
             vkDestroyPipeline(device, graphicsPipeline, nullptr);
         }
         if(pipelineLayout != VK_NULL_HANDLE)
@@ -15,25 +14,19 @@ namespace vlk
             std::cout << "Destroyed Pipeline Layout\n";
             vkDestroyPipelineLayout(device, pipelineLayout, nullptr);
         }
-        if(renderPass != VK_NULL_HANDLE)
-        {
-            std::cout << "Destroyed Render Pass\n";
-            vkDestroyRenderPass(device, renderPass, nullptr);
-        }
     }
 
-    void Pipeline::InitGraphicsPipeline(VkDevice _device, VkExtent2D extent, VkFormat format)
+    void Pipeline::InitGraphicsPipeline(VkDevice _device, VkExtent2D extent, VkRenderPass renderPass)
     {
         std::cout << "Initialize Graphics Pipeline\n";
         device = _device;
+        //renderPass = _renderPass;
         swapChainExtent = extent;
-        swapChainImageFormat = format;
 
-        CreateRenderPass();
-        CreateGraphicsPipeline(extent);
+        CreateGraphicsPipeline(extent, renderPass);
     }
 
-    void Pipeline::CreateGraphicsPipeline(VkExtent2D extent)
+    void Pipeline::CreateGraphicsPipeline(VkExtent2D extent, VkRenderPass renderPass)
     {
         std::cout << "Creating Graphics Pipeline\n";
         std::vector<char> vertShader = VulkanConfig::readFile("Shaders/Shader.vert.spv");
@@ -75,7 +68,8 @@ namespace vlk
         pipelineCreate.colorBlendAttach = CreateVkPipelineColorBlendAttachmentState();
         pipelineCreate.colorBlendState = CreateVkPipelineColorBlendStateCreateInfo(&pipelineCreate.colorBlendAttach, 1);
         pipelineCreate.layoutCreate = CreateVkPipelineLayoutCreateInfo();
-        
+        pipelineCreate.renderPass = renderPass;
+
         if(vkCreatePipelineLayout(device, &pipelineCreate.layoutCreate, nullptr, &pipelineLayout) != VK_SUCCESS)
         {
             throw std::runtime_error("failed to create pipeline layout");
@@ -86,41 +80,6 @@ namespace vlk
         if(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineCreate.graphicsPipeline, nullptr, &graphicsPipeline) != VK_SUCCESS)
         {
             throw std::runtime_error("failed to create graphics pipeline");
-        }
-    }
-
-    void Pipeline::CreateRenderPass()
-    {
-        std::cout << "Initialized RenderPass\n";
-        VkAttachmentDescription colorAttachment{};
-        colorAttachment.format = swapChainImageFormat;
-        colorAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
-        colorAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-        colorAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-        colorAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
-        colorAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-        colorAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-        colorAttachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
-
-        VkAttachmentReference colorAttachmentRef{};
-        colorAttachmentRef.attachment = 0;
-        colorAttachmentRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-
-        VkSubpassDescription subpassDesc{};
-        subpassDesc.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
-        subpassDesc.colorAttachmentCount = 1;
-        subpassDesc.pColorAttachments = &colorAttachmentRef;
-
-        VkRenderPassCreateInfo renderPassCreate{};
-        renderPassCreate.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
-        renderPassCreate.attachmentCount = 1;
-        renderPassCreate.pAttachments = &colorAttachment;
-        renderPassCreate.subpassCount = 1;
-        renderPassCreate.pSubpasses = &subpassDesc;
-
-        if(vkCreateRenderPass(device, &renderPassCreate, nullptr, &renderPass) != VK_SUCCESS)
-        {
-            throw std::runtime_error("failed to create render pass");
         }
     }
 
@@ -304,7 +263,7 @@ namespace vlk
         retval.pColorBlendState = &pipeline.colorBlendState;
         retval.layout = pipelineLayout;
         retval.subpass = pipeline.subpass;
-        retval.renderPass = renderPass;
+        retval.renderPass = pipeline.renderPass;
         retval.basePipelineHandle = VK_NULL_HANDLE;
         retval.basePipelineIndex = -1;
 
