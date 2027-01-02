@@ -36,7 +36,7 @@ namespace vlk
         renderPass.InitRenderPass(device.GetDevice(), swapChain.GetSwapChainImageFormat());
         graphicsPipeline.InitGraphicsPipeline(device.GetDevice(), swapChain.GetSwapChainExtent(), renderPass.GetRenderPass());
         swapChain.InitFrameBuffer(renderPass.GetRenderPass());
-        commandBuffer.InitCommandBuffer();
+        commandBuffer.InitCommandBuffer(device);
     };
 
     void Window::MainLoop()

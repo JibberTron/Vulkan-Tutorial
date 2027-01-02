@@ -4,44 +4,6 @@
 
 namespace vlk
 {
-    struct PipelineConfigInfo
-    {
-        PipelineConfigInfo() = default;
-        PipelineConfigInfo(const PipelineConfigInfo &) = delete;
-        PipelineConfigInfo &operator=(const PipelineConfigInfo &) = delete;
-
-        VkDevice device = VK_NULL_HANDLE;
-        VkShaderModule vertShader = VK_NULL_HANDLE;
-        VkShaderModule fragShader = VK_NULL_HANDLE;
-        VkRenderPass renderPass = VK_NULL_HANDLE;
-        VkPipelineShaderStageCreateInfo* shaderStages = nullptr;
-        std::vector<VkDynamicState> dynamicStates;
-        VkPipelineDynamicStateCreateInfo dynamicStateCreate{};
-        VkPipelineVertexInputStateCreateInfo vertexInput{};
-        VkPipelineInputAssemblyStateCreateInfo inputAssembly{};
-        VkPipelineViewportStateCreateInfo viewport{};
-        VkPipelineRasterizationStateCreateInfo rasterizer{};
-        VkPipelineMultisampleStateCreateInfo multisample{};
-        VkPipelineDepthStencilStateCreateInfo depthStencil{};
-        VkPipelineColorBlendAttachmentState colorBlendAttach{};
-        VkPipelineColorBlendStateCreateInfo colorBlendState{};
-        VkPipelineLayoutCreateInfo layoutCreate{};
-        VkGraphicsPipelineCreateInfo graphicsPipeline{};
-        uint32_t subpass = 0;
-
-        ~PipelineConfigInfo()
-        {
-            if(vertShader != VK_NULL_HANDLE)
-            {
-                vkDestroyShaderModule(device, vertShader, nullptr);
-            }
-            if(fragShader != VK_NULL_HANDLE)
-            {
-                vkDestroyShaderModule(device, fragShader, nullptr);
-            }
-        }
-    };
-
     class Pipeline
     {
         private:
@@ -75,7 +37,7 @@ namespace vlk
                 uint32_t attachmentCount);
 
             VkPipelineLayoutCreateInfo CreateVkPipelineLayoutCreateInfo();
-            VkGraphicsPipelineCreateInfo CreateVkGraphicsPipelineCreateInfo(PipelineConfigInfo &pipeline);
+            VkGraphicsPipelineCreateInfo CreateVkGraphicsPipelineCreateInfo(vlk_type::PipelineConfigInfo &pipeline);
             VkShaderModule CreateVkShaderModule(const std::vector<char> &code);
 
         public:

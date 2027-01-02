@@ -13,12 +13,14 @@ namespace vlk
 
     void Surface::CreateSurface(const VkInstance _instance, GLFWwindow* window)
     {
-        std::cout << "Initialized Surface\n";
+        std::cout << "Creating Surface\n";
         instance = _instance;
 
         if(glfwCreateWindowSurface(instance, window, nullptr, &surface) != VK_SUCCESS)
         {
             throw std::runtime_error("failed to create window surface");
+        }else{
+            std::cout << "Created Window Surface\n";
         }
     }
 }

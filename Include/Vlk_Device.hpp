@@ -4,20 +4,6 @@
 
 namespace vlk
 {
-    struct QueueFamilyIndices
-    {
-        std::optional<uint32_t> graphicsFamily;
-        std::optional<uint32_t> presentFamily;
-        bool IsComplete() { return graphicsFamily.has_value() && presentFamily.has_value(); }
-    };
-
-    struct SwapChainSupportDetails
-    {
-        VkSurfaceCapabilitiesKHR capabilities;
-        std::vector<VkSurfaceFormatKHR> formats;
-        std::vector<VkPresentModeKHR> presents;
-    };
-
     class Device
     {
         private:
@@ -26,12 +12,12 @@ namespace vlk
             VkQueue graphicsQueue = VK_NULL_HANDLE;
             VkQueue presetQueue = VK_NULL_HANDLE;
             VkSurfaceKHR surface= VK_NULL_HANDLE;
-            QueueFamilyIndices queueFamilyIndices;
-            SwapChainSupportDetails swapChainDetails;
+            vlk_type::QueueFamilyIndices queueFamilyIndices;
+            vlk_type::SwapChainSupportDetails swapChainDetails;
 
             void PickPhysicalDevice(const VkInstance instance);
             void CreateLogicalDevice();
-            SwapChainSupportDetails QuerySwapChainSupport(VkPhysicalDevice device);
+            vlk_type::SwapChainSupportDetails QuerySwapChainSupport(VkPhysicalDevice device);
             bool CheckExtensionSupport(VkPhysicalDevice device);
             bool IsDeviceSuitable(VkPhysicalDevice device);
             void FindQueueFamilies(VkPhysicalDevice device);
@@ -48,7 +34,8 @@ namespace vlk
             void InitDevice(const VkInstance instance, VkSurfaceKHR _surface);
             
             VkDevice GetDevice() const { return device; }
-            QueueFamilyIndices GetQueueFamilyIndices() const { return queueFamilyIndices; }
-            SwapChainSupportDetails GetSwapChainSupportDetails() const { return swapChainDetails; }
+            VkPhysicalDevice GetPhysicalDevice() const { return physicalDevice; }
+            vlk_type::QueueFamilyIndices GetQueueFamilyIndices() const { return queueFamilyIndices; }
+            vlk_type::SwapChainSupportDetails GetSwapChainSupportDetails() const { return swapChainDetails; }
     };
 }

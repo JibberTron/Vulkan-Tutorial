@@ -14,8 +14,8 @@ namespace vlk
             VkFormat swapChainImageFormat;
             VkExtent2D swapChainExtent;
             GLFWwindow *glfwWindow = nullptr;
-            SwapChainSupportDetails supportDetails;
-            QueueFamilyIndices familyIndices;
+            vlk_type::SwapChainSupportDetails supportDetails;
+            vlk_type::QueueFamilyIndices familyIndices;
             std::vector<VkImage> swapChainImages;
             std::vector<VkImageView> swapChainImageViews;
             std::vector<VkFramebuffer> swapChainFramebuffer;

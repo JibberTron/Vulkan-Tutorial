@@ -20,7 +20,6 @@ namespace vlk
     {
         std::cout << "Initialize Graphics Pipeline\n";
         device = _device;
-        //renderPass = _renderPass;
         swapChainExtent = extent;
 
         CreateGraphicsPipeline(extent, renderPass);
@@ -29,10 +28,11 @@ namespace vlk
     void Pipeline::CreateGraphicsPipeline(VkExtent2D extent, VkRenderPass renderPass)
     {
         std::cout << "Creating Graphics Pipeline\n";
+        std::cout << "Creating Pipeline Layout\n";
         std::vector<char> vertShader = VulkanConfig::readFile("Shaders/Shader.vert.spv");
         std::vector<char> fragShader = VulkanConfig::readFile("Shaders/Shader.frag.spv");
 
-        PipelineConfigInfo pipelineCreate{};
+        vlk_type::PipelineConfigInfo pipelineCreate{};
         pipelineCreate.device = device;
         pipelineCreate.vertShader = CreateVkShaderModule(vertShader);
         pipelineCreate.fragShader = CreateVkShaderModule(fragShader);
@@ -73,6 +73,8 @@ namespace vlk
         if(vkCreatePipelineLayout(device, &pipelineCreate.layoutCreate, nullptr, &pipelineLayout) != VK_SUCCESS)
         {
             throw std::runtime_error("failed to create pipeline layout");
+        }else{
+            std::cout << "Created Pipeline Layout\n";
         }
 
         pipelineCreate.graphicsPipeline = CreateVkGraphicsPipelineCreateInfo(pipelineCreate);
@@ -80,6 +82,8 @@ namespace vlk
         if(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineCreate.graphicsPipeline, nullptr, &graphicsPipeline) != VK_SUCCESS)
         {
             throw std::runtime_error("failed to create graphics pipeline");
+        }else{
+            std::cout << "Created Graphics Pipeline\n";
         }
     }
 
@@ -247,7 +251,7 @@ namespace vlk
         return retval;
     }
 
-    VkGraphicsPipelineCreateInfo Pipeline::CreateVkGraphicsPipelineCreateInfo(PipelineConfigInfo &pipeline)
+    VkGraphicsPipelineCreateInfo Pipeline::CreateVkGraphicsPipelineCreateInfo(vlk_type::PipelineConfigInfo &pipeline)
     {
         VkGraphicsPipelineCreateInfo retval{};
         retval.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
@@ -282,6 +286,8 @@ namespace vlk
         if(vkCreateShaderModule(device, &shaderInfo, VK_NULL_HANDLE, &shader) != VK_SUCCESS)
         {
             throw std::runtime_error("failed to create shader module");
+        }else{
+            std::cout << "Created Shader Module\n";
         }
 
         return shader;

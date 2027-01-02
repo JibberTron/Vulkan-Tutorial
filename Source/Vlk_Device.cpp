@@ -22,6 +22,7 @@ namespace vlk
 
     void Device::PickPhysicalDevice(const VkInstance instance)
     {
+        std::cout << "Picking Physical Device\n";
         uint32_t deviceCount;
         vkEnumeratePhysicalDevices(instance, &deviceCount, nullptr);
 
@@ -48,11 +49,14 @@ namespace vlk
         if(physicalDevice == VK_NULL_HANDLE)
         {
             throw std::runtime_error("failed to find suitable GPU");
+        }else{
+            std::cout << "Picked Physical Device\n";
         }
     }
 
     void Device::CreateLogicalDevice()
     {
+        std::cout << "Creating Logical Device\n";
         float presetQueuePriority = 1.0f;
         std::vector<VkDeviceQueueCreateInfo> queueCreateInfo;
         std::set<uint32_t> uniqueQueueFamily = {queueFamilyIndices.graphicsFamily.value(), queueFamilyIndices.presentFamily.value()}; // set will keep all unique values in a sorted manner
@@ -91,15 +95,17 @@ namespace vlk
         if(vkCreateDevice(physicalDevice, &deviceCreateInfo, nullptr, &device) != VK_SUCCESS)
         {
             throw std::runtime_error("failed to create logical device");
+        }else{
+            std::cout << "Created Logical Device\n";
         }
 
         vkGetDeviceQueue(device, queueFamilyIndices.graphicsFamily.value(), 0, &graphicsQueue);
         vkGetDeviceQueue(device, queueFamilyIndices.presentFamily.value(), 0, &presetQueue);
     }
 
-    SwapChainSupportDetails Device::QuerySwapChainSupport(VkPhysicalDevice device)
+    vlk_type::SwapChainSupportDetails Device::QuerySwapChainSupport(VkPhysicalDevice device)
     {
-        SwapChainSupportDetails details;
+        vlk_type::SwapChainSupportDetails details;
         uint32_t formatCount;
         uint32_t presentCount;
 

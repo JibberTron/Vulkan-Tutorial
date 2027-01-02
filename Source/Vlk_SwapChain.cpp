@@ -95,7 +95,7 @@ namespace vlk
 
     void SwapChain::CreateSwapChain()
     {
-        std::cout << "Start creating swap chain\n";
+        std::cout << "Creating Swap Chain\n";
         VkSurfaceFormatKHR surfaceFormat = ChooseSwapSurfaceFormat(supportDetails.formats);
         VkPresentModeKHR presentMode = ChooseSwapSurfacePresent(supportDetails.presents);
         VkExtent2D extent = ChooseSwapExtent(supportDetails.capabilities);
@@ -138,6 +138,8 @@ namespace vlk
         if(vkCreateSwapchainKHR(device, &swapchainCreate, nullptr, &swapChain) != VK_SUCCESS)
         {
             throw std::runtime_error("swapchain not created");
+        }else{
+            std::cout << "Created Swap Chain\n";
         }
 
         vkGetSwapchainImagesKHR(device, swapChain, &imageCount, nullptr);
@@ -146,12 +148,11 @@ namespace vlk
 
         swapChainImageFormat = surfaceFormat.format;
         swapChainExtent = extent;
-        std::cout << "Done creating swap chain\n";
     }
 
     void SwapChain::CreateImageViews()
     {
-        std::cout << "Start creating image view\n";
+        std::cout << "Creating Image View\n";
         swapChainImageViews.resize(swapChainImages.size());
 
         for (size_t i = 0; i < swapChainImages.size(); ++i)
@@ -174,12 +175,15 @@ namespace vlk
             if(vkCreateImageView(device, &viewCreateInfo, nullptr, &swapChainImageViews[i]) != VK_SUCCESS)
             {
                 throw std::runtime_error("failed to create image view");
+            }else{
+                std::cout << "Created Image View\n";
             }
         }
     }
 
     void SwapChain::CreateFrameBuffer(VkRenderPass renderpass)
     {
+        std::cout << "Creating Frame Buffer\n";
         swapChainFramebuffer.resize(swapChainImageViews.size());
 
         for (size_t i = 0; i < swapChainImageViews.size(); ++i)
@@ -198,6 +202,8 @@ namespace vlk
             if(vkCreateFramebuffer(device, &framebufferInfo, nullptr, &swapChainFramebuffer[i]) != VK_SUCCESS)
             {
                 throw std::runtime_error("failed to create framebuffer");
+            }else{
+                std::cout << "Created Frame Buffer\n";
             }
         }
     }

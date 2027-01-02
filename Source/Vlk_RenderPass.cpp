@@ -22,6 +22,7 @@ namespace vlk
 
     void RenderPass::CreateRenderPass()
     {
+        std::cout << "Creating Render Pass\n";
         VkAttachmentDescription colorAttachment{};
         colorAttachment.format = imageFormat;
         colorAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
@@ -51,6 +52,8 @@ namespace vlk
         if(vkCreateRenderPass(device, &renderPassCreate, nullptr, &renderPass) != VK_SUCCESS)
         {
             throw std::runtime_error("failed to create render pass");
+        }else{
+            std::cout << "Created Render Pass\n";
         }    
     }
 }

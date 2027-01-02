@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Vlk_VulkanConfig.hpp"
+#include "Vlk_VulkanTypes.hpp"
 
 namespace vlk
 {

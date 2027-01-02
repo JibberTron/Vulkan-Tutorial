@@ -45,6 +45,7 @@ Include/Vlk_SwapChain.hpp
 Include/Vlk_Pipeline.hpp
 Include/Vlk_CommandBuffer.hpp
 Include/Vlk_RenderPass.hpp
+Include/Vlk_VulkanTypes.hpp
 ) 
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source)

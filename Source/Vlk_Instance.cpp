@@ -88,7 +88,8 @@ namespace vlk
         {
             throw std::runtime_error("validation layers requested, but not available!");
         }
-        
+
+        std::cout << "Creating Instance\n";
         VkApplicationInfo appInfo{};
         appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
         appInfo.pApplicationName = "Vulkan Tutorial";
@@ -121,6 +122,8 @@ namespace vlk
         if(valid_vkCreateInstance(&createInfo, nullptr, &instance) != VK_SUCCESS)
         {
             throw std::runtime_error("failed to create vk instance");
+        }else{
+            std::cout << "Created Instance\n";
         }
     };
 
@@ -188,12 +191,15 @@ namespace vlk
             return;
         }
 
+        std::cout << "Creating Debug Messenger\n";
         VkDebugUtilsMessengerCreateInfoEXT createInfo;
         PopulateDebugMessengerCreateInfo(createInfo);
 
         if(CreateDebugUtilsMessengerEXT(instance, &createInfo, nullptr, &debugMessenger) != VK_SUCCESS)
         {
             throw std::runtime_error("failed to setup debug messenger");
+        }else{
+            std::cout << "Created Debug Messenger\n";
         }
     }
 
